@@ -171,6 +171,19 @@ The deployer private key is never requested or copied. Back up that directory in
 an approved secret store, fund only the public participant addresses printed by
 the command, and never commit or send its password, key or environment files.
 
+After funding the deployer, bring the generated Maker and investor wallets up to
+the small native-token balance needed for approvals and demo transactions:
+
+```sh
+scripts/fund-giwa-demo-accounts.sh
+```
+
+The helper verifies the RPC chain, checks that the selected Foundry account matches
+the deployer in `addresses.json`, reads the keystore password once without echo and
+funds only each participant's balance deficit. It is safe to rerun: wallets already
+at the target balance are skipped. The mock issuer is intentionally excluded because
+it only signs the test claim payload off-chain.
+
 ## 3. Configure Runtime Inputs
 
 From the repository root:
@@ -415,6 +428,10 @@ export CORNER_STORE_TESTNET_RPC_URL=https://...
 export CORNER_STORE_TESTNET_EXPLORER_URL=https://...
 export CORNER_STORE_TESTNET_MAKER_KEY=... # disposable testnet Maker only
 ```
+
+For a hosted or operator-managed process, prefer a mode-`600` secret file and set
+`CORNER_STORE_TESTNET_MAKER_KEY_FILE=/secure/path/maker-key` instead. Set exactly
+one of the direct value or file variables.
 
 Then run:
 

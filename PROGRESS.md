@@ -44,6 +44,26 @@ artifact is `deployments/public/giwa-sepolia-rfq-v2-91342.json`; v1 remains hist
 evidence only. Participant gas and allowances are still required before the v2
 runtime is presented as trade-ready.
 
+Participant gas funding is now a separate idempotent operator helper. It derives
+the recipient set from the private `addresses.json`, verifies the selected Foundry
+account against the recorded deployer, prompts once without echo and transfers only
+the deficit up to the configured target balance. The temporary password file is
+mode `600` and removed on every exit path; the mock issuer is not funded.
+
+The public-testnet demo runner now accepts either the existing direct Maker key
+or the server-oriented Maker key file, but never both. Its startup verifier uses
+the same single-threaded bounded retry/backoff controls as the deployment wrapper,
+so a transient public-RPC `429` does not require bypassing the artifact check.
+
+The v2 runtime then completed a real GIWA Sepolia RFQ buy through the public demo
+quote service and `ExecutionRouter` in transaction
+`0x167239fc2d52bfd283d110db3def0d88a21c76e54230a065c99c3d11e50e40e9`
+(block `42605428`): Investor A paid and received exactly 5,000,000 fixture tokens.
+Success, missing-QP and holding-period pre-checks returned the expected outcomes,
+and the strict local GIWA judge rehearsal passed. URL comparison now canonicalizes
+HTTP URLs so the service's standards-compliant trailing slash cannot reject the
+official endpoint while a genuinely different endpoint still fails closed.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative
