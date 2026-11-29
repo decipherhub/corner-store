@@ -44,6 +44,12 @@ artifact is `deployments/public/giwa-sepolia-rfq-v2-91342.json`; v1 remains hist
 evidence only. Participant gas and allowances are still required before the v2
 runtime is presented as trade-ready.
 
+Participant gas funding is now a separate idempotent operator helper. It derives
+the recipient set from the private `addresses.json`, verifies the selected Foundry
+account against the recorded deployer, prompts once without echo and transfers only
+the deficit up to the configured target balance. The temporary password file is
+mode `600` and removed on every exit path; the mock issuer is not funded.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative
