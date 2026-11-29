@@ -77,6 +77,8 @@ passing
   TSV limit model or legal conclusion.
 - External HTTPS publication and post-upgrade verification remain #177 operator
   work and are not required to call the repository-local feature passing.
+- The strict GIWA judge rehearsal wrapper fixes the public wallet metadata to
+  GIWA Sepolia chain `91342` while keeping the backend operator RPC private.
 - Public wording distinguishes reverted blocked attempts from successful
   settlements whose policy/check evidence is recorded, and labels the fictional
   listed-stock fixture as issuer-sponsored.

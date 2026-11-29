@@ -124,7 +124,7 @@ public-testnet 또는 임시 Anvil E2E에서 검증한다.
 Manifest)이 CLI의 canonical decoder와 다른 이름으로 drift하면 전체 gate가 실패한다.
 
 같은 gate의 `scripts/test-rehearse-monad-judge-url.mjs`는 loopback fixture를
-통해 generic public-testnet verifier와 strict Monad wrapper를 검증한다. 실제 HTTPS
+통해 generic public-testnet verifier와 strict Monad/GIWA wrappers를 검증한다. 실제 HTTPS
 URL이 준비되면 다음
 명령으로 chain 10143, startup attestation, Maker/Manifest/inventory readiness,
 필수 세 장면, browser wallet flow, security headers와 응답의 secret-shaped field
@@ -133,6 +133,14 @@ contract, participant, token, transaction/block와 측정 confirmation time도 �
 
 ```sh
 node scripts/rehearse-monad-judge-url.mjs \
+  --url https://<judge-host> \
+  --evidence /path/to/downloaded-evidence.json
+```
+
+GIWA Sepolia 제출 URL은 공식 chain/network 값을 고정한 wrapper로 검사한다.
+
+```sh
+node scripts/rehearse-giwa-judge-url.mjs \
   --url https://<judge-host> \
   --evidence /path/to/downloaded-evidence.json
 ```

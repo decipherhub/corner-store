@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-11-29 Session: GASOK GIWA Delivery Readiness
+
+The GIWA Sepolia RFQ deployment was checked against the official chain identity
+(`91342`), RPC and Blockscout endpoint. A complete non-broadcast deployment
+simulation passed on source commit `13c2c1f` with the neutral `Demo Restricted
+Security (DRS)` display name and the holding-period judge scene enabled. The first
+attempt hit the public RPC rate limit; single-threaded Foundry simulation with
+bounded retries and backoff passed without changing repository state.
+
+The public-demo runtime already accepts explicit non-Monad wallet metadata, so no
+chain-specific runtime fork was added. A strict GIWA judge rehearsal wrapper now
+locks the public URL check to GIWA Sepolia's official chain, RPC, currency and
+explorer values. The loopback smoke covers both the existing Monad wrapper and the
+new GIWA wrapper. Live broadcast, participant approvals, HTTPS publication and the
+post-Upgrade-21 recheck remain credential-gated operator actions tracked by #177.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative
