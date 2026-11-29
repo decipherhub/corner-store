@@ -429,6 +429,10 @@ export CORNER_STORE_TESTNET_EXPLORER_URL=https://...
 export CORNER_STORE_TESTNET_MAKER_KEY=... # disposable testnet Maker only
 ```
 
+For a hosted or operator-managed process, prefer a mode-`600` secret file and set
+`CORNER_STORE_TESTNET_MAKER_KEY_FILE=/secure/path/maker-key` instead. Set exactly
+one of the direct value or file variables.
+
 Then run:
 
 ```sh

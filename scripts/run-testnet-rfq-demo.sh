@@ -6,7 +6,14 @@ cd "$ROOT"
 
 : "${CORNER_STORE_TESTNET_ARTIFACT:?set CORNER_STORE_TESTNET_ARTIFACT to a verified deployments/public JSON file}"
 : "${CORNER_STORE_TESTNET_RPC_URL:?set CORNER_STORE_TESTNET_RPC_URL}"
-: "${CORNER_STORE_TESTNET_MAKER_KEY:?set CORNER_STORE_TESTNET_MAKER_KEY to the disposable testnet Maker key}"
+if [[ -n "${CORNER_STORE_TESTNET_MAKER_KEY:-}" && -n "${CORNER_STORE_TESTNET_MAKER_KEY_FILE:-}" ]]; then
+  echo "ERROR: set only one of CORNER_STORE_TESTNET_MAKER_KEY or CORNER_STORE_TESTNET_MAKER_KEY_FILE" >&2
+  exit 2
+fi
+if [[ -z "${CORNER_STORE_TESTNET_MAKER_KEY:-}" && -z "${CORNER_STORE_TESTNET_MAKER_KEY_FILE:-}" ]]; then
+  echo "ERROR: set CORNER_STORE_TESTNET_MAKER_KEY or CORNER_STORE_TESTNET_MAKER_KEY_FILE" >&2
+  exit 2
+fi
 
 [[ -f "$CORNER_STORE_TESTNET_ARTIFACT" ]] || {
   echo "ERROR: artifact not found: $CORNER_STORE_TESTNET_ARTIFACT" >&2
@@ -35,7 +42,10 @@ echo "==> Verifying artifact-bound contracts and activation"
 CORNER_STORE_ARTIFACT="$CORNER_STORE_TESTNET_ARTIFACT" \
 forge script script/VerifyTestnetRFQ.s.sol:VerifyTestnetRFQ \
   --rpc-url "$CORNER_STORE_TESTNET_RPC_URL" \
-  --chain-id "$CHAIN_ID"
+  --chain-id "$CHAIN_ID" \
+  --threads 1 \
+  --fork-retries 20 \
+  --fork-retry-backoff 2000
 
 if [[ ! -x services/testnet-rfq-demo/node_modules/.bin/tsc ]]; then
   npm ci --prefix services/testnet-rfq-demo

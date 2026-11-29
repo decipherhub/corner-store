@@ -50,6 +50,11 @@ account against the recorded deployer, prompts once without echo and transfers o
 the deficit up to the configured target balance. The temporary password file is
 mode `600` and removed on every exit path; the mock issuer is not funded.
 
+The public-testnet demo runner now accepts either the existing direct Maker key
+or the server-oriented Maker key file, but never both. Its startup verifier uses
+the same single-threaded bounded retry/backoff controls as the deployment wrapper,
+so a transient public-RPC `429` does not require bypassing the artifact check.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative
