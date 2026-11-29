@@ -9,6 +9,11 @@ Security (DRS)` display name and the holding-period judge scene enabled. The fir
 attempt hit the public RPC rate limit; single-threaded Foundry simulation with
 bounded retries and backoff passed without changing repository state.
 
+The deployment wrapper now exposes those bounded provider controls directly and
+passes them to deployment plus both post-broadcast verification runs. This keeps
+the append-only artifact workflow intact instead of requiring operators to bypass
+the wrapper when a public RPC returns `429`.
+
 The public-demo runtime already accepts explicit non-Monad wallet metadata, so no
 chain-specific runtime fork was added. A strict GIWA judge rehearsal wrapper now
 locks the public URL check to GIWA Sepolia's official chain, RPC, currency and

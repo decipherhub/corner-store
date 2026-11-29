@@ -105,4 +105,19 @@ assert_forge_args broadcast-verify \
   --verifier blockscout \
   --verifier-url https://explorer.example.invalid/api
 
+run_wrapper rate-limited-rpc \
+  --threads 1 \
+  --fork-retries 20 \
+  --fork-retry-backoff 2000
+assert_forge_args rate-limited-rpc \
+  script \
+  script/DeployTestnetRFQ.s.sol:DeployTestnetRFQ \
+  --rpc-url mock://rpc \
+  --chain-id 10143 \
+  --sender 0x0000000000000000000000000000000000000001 \
+  --account test-account \
+  --threads 1 \
+  --fork-retries 20 \
+  --fork-retry-backoff 2000
+
 echo "deploy-testnet-rfq argument tests passed"

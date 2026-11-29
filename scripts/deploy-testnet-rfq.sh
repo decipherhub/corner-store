@@ -14,6 +14,9 @@ BROADCAST=0
 VERIFY=0
 VERIFIER=""
 VERIFIER_URL=""
+THREADS=""
+FORK_RETRIES=""
+FORK_RETRY_BACKOFF=""
 ARTIFACT="${CORNER_STORE_ARTIFACT:-}"
 FINAL_ARTIFACT=""
 PENDING_ARTIFACT=""
@@ -24,7 +27,8 @@ usage() {
 Usage:
   scripts/deploy-testnet-rfq.sh --rpc-url URL --chain-id ID \
     (--account NAME | --keystore FILE [--password-file FILE] | --ledger) \
-    [--broadcast] [--verify [--verifier NAME] [--verifier-url URL]]
+    [--broadcast] [--verify [--verifier NAME] [--verifier-url URL]] \
+    [--threads N] [--fork-retries N] [--fork-retry-backoff MS]
 
 Required environment:
   CORNER_STORE_TESTNET_DEPLOYER
@@ -88,6 +92,9 @@ while [[ $# -gt 0 ]]; do
     --verify) VERIFY=1; shift ;;
     --verifier) require_value "$1" "${2-}"; VERIFIER="$2"; shift 2 ;;
     --verifier-url) require_value "$1" "${2-}"; VERIFIER_URL="$2"; shift 2 ;;
+    --threads) require_value "$1" "${2-}"; THREADS="$2"; shift 2 ;;
+    --fork-retries) require_value "$1" "${2-}"; FORK_RETRIES="$2"; shift 2 ;;
+    --fork-retry-backoff) require_value "$1" "${2-}"; FORK_RETRY_BACKOFF="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -111,6 +118,12 @@ if [[ ( -n "$VERIFIER" || -n "$VERIFIER_URL" ) && "$VERIFY" -ne 1 ]]; then
   echo "ERROR: --verifier and --verifier-url require --verify" >&2
   exit 2
 fi
+for provider_value in "$THREADS" "$FORK_RETRIES" "$FORK_RETRY_BACKOFF"; do
+  if [[ -n "$provider_value" && ! "$provider_value" =~ ^[1-9][0-9]*$ ]]; then
+    echo "ERROR: provider retry and thread values must be positive integers" >&2
+    exit 2
+  fi
+done
 
 for name in \
   CORNER_STORE_TESTNET_DEPLOYER \
@@ -175,6 +188,11 @@ else
   SIGNER_ARGS+=(--account "$ACCOUNT")
 fi
 
+PROVIDER_ARGS=()
+[[ -n "$THREADS" ]] && PROVIDER_ARGS+=(--threads "$THREADS")
+[[ -n "$FORK_RETRIES" ]] && PROVIDER_ARGS+=(--fork-retries "$FORK_RETRIES")
+[[ -n "$FORK_RETRY_BACKOFF" ]] && PROVIDER_ARGS+=(--fork-retry-backoff "$FORK_RETRY_BACKOFF")
+
 MUTATION_ARGS=()
 if [[ "$BROADCAST" -eq 1 ]]; then
   # The fixture deploys many contracts and initialization transactions. Submit
@@ -194,12 +212,14 @@ forge script script/DeployTestnetRFQ.s.sol:DeployTestnetRFQ \
   --chain-id "$CHAIN_ID" \
   --sender "$CORNER_STORE_TESTNET_DEPLOYER" \
   "${SIGNER_ARGS[@]}" \
+  ${PROVIDER_ARGS[@]+"${PROVIDER_ARGS[@]}"} \
   ${MUTATION_ARGS[@]+"${MUTATION_ARGS[@]}"}
 
 if [[ "$BROADCAST" -eq 1 ]]; then
   forge script script/VerifyTestnetRFQ.s.sol:VerifyTestnetRFQ \
     --rpc-url "$RPC_URL" \
-    --chain-id "$CHAIN_ID"
+    --chain-id "$CHAIN_ID" \
+    ${PROVIDER_ARGS[@]+"${PROVIDER_ARGS[@]}"}
 
   BROADCAST_FILE="broadcast/DeployTestnetRFQ.s.sol/${CHAIN_ID}/run-latest.json"
   [[ -f "$BROADCAST_FILE" ]] || {
@@ -253,7 +273,8 @@ NODE
   export CORNER_STORE_ARTIFACT="$CANDIDATE_ARTIFACT"
   forge script script/VerifyTestnetRFQ.s.sol:VerifyTestnetRFQ \
     --rpc-url "$RPC_URL" \
-    --chain-id "$CHAIN_ID"
+    --chain-id "$CHAIN_ID" \
+    ${PROVIDER_ARGS[@]+"${PROVIDER_ARGS[@]}"}
 
   node - "$CANDIDATE_ARTIFACT" "$FINAL_ARTIFACT" <<'NODE'
 const fs = require("fs");

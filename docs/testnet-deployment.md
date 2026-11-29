@@ -355,6 +355,20 @@ scripts/deploy-testnet-rfq.sh \
 Other custom explorers may require a different verifier URL or Sourcify. Use
 the network's official instructions; never commit explorer credentials.
 
+For rate-limited public RPCs, keep Foundry provider concurrency low and use a
+bounded retry/backoff policy. These options apply to both deployment simulation
+and the wrapper's post-broadcast verification passes:
+
+```sh
+scripts/deploy-testnet-rfq.sh \
+  --rpc-url "$RPC_URL" \
+  --chain-id "$CHAIN_ID" \
+  --account corner-store-testnet \
+  --threads 1 \
+  --fork-retries 20 \
+  --fork-retry-backoff 2000
+```
+
 ## Deployment Outputs for a Hackathon Submission
 
 Publish:
