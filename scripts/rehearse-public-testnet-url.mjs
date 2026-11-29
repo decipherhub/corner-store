@@ -145,7 +145,11 @@ function validateWalletNetwork(value, expectations) {
   assertPublicHttpUrl(value.explorerUrl, "wallet explorer URL");
   if (expectations.walletNetwork) {
     for (const field of ["name", "chainId", "rpcUrl", "nativeCurrency", "explorerUrl"]) {
-      assert(value[field] === expectations.walletNetwork[field], `wallet network ${field} is invalid`);
+      const actual = field === "rpcUrl" || field === "explorerUrl" ? new URL(value[field]).href : value[field];
+      const expected = field === "rpcUrl" || field === "explorerUrl"
+        ? new URL(expectations.walletNetwork[field]).href
+        : expectations.walletNetwork[field];
+      assert(actual === expected, `wallet network ${field} is invalid`);
     }
   }
 }

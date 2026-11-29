@@ -136,7 +136,7 @@ try {
   state.walletNetwork = {
     name: "GIWA Sepolia",
     chainId: 91342,
-    rpcUrl: "https://sepolia-rpc.giwa.io",
+    rpcUrl: "https://sepolia-rpc.giwa.io/",
     nativeCurrency: "ETH",
     explorerUrl: "https://sepolia-explorer.giwa.io"
   };
