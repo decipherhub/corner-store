@@ -355,6 +355,20 @@ scripts/deploy-testnet-rfq.sh \
 Other custom explorers may require a different verifier URL or Sourcify. Use
 the network's official instructions; never commit explorer credentials.
 
+For rate-limited public RPCs, keep Foundry provider concurrency low and use a
+bounded retry/backoff policy. These options apply to both deployment simulation
+and the wrapper's post-broadcast verification passes:
+
+```sh
+scripts/deploy-testnet-rfq.sh \
+  --rpc-url "$RPC_URL" \
+  --chain-id "$CHAIN_ID" \
+  --account corner-store-testnet \
+  --threads 1 \
+  --fork-retries 20 \
+  --fork-retry-backoff 2000
+```
+
 ## Deployment Outputs for a Hackathon Submission
 
 Publish:
@@ -497,6 +511,20 @@ off-origin, does not serve the expected security headers, does not match the
 expected chain and network metadata, lacks active Maker/Manifest/inventory
 readiness, or omits one of the required scenes. The Monad wrapper additionally
 requires chain `10143` and the exact published Monad Testnet wallet settings.
+
+For GASOK on GIWA Sepolia, use the strict GIWA wrapper instead of retyping the
+network expectations. It requires chain `91342` and the official public wallet
+metadata (`GIWA Sepolia`, `ETH`, `https://sepolia-rpc.giwa.io` and
+`https://sepolia-explorer.giwa.io`):
+
+```sh
+node scripts/rehearse-giwa-judge-url.mjs \
+  --url https://<judge-host> \
+  --evidence /path/to/downloaded-evidence.json
+```
+
+The operator RPC used by the backend remains independently configured and is
+never inferred from the public wallet RPC published to the browser.
 The claim-expiry scene is reported separately because it is the first scenario
 to cut if the submission schedule slips. After one successful settlement, rerun
 with `--evidence <downloaded-json>` to bind the measured transaction record to

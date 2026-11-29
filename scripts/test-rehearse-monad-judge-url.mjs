@@ -7,6 +7,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 
 import {rehearseJudgeUrl} from "./rehearse-monad-judge-url.mjs";
+import {rehearseJudgeUrl as rehearseGiwaJudgeUrl} from "./rehearse-giwa-judge-url.mjs";
 import {rehearsePublicTestnetUrl} from "./rehearse-public-testnet-url.mjs";
 
 const address = (digit) => `0x${digit.repeat(40)}`;
@@ -131,6 +132,23 @@ try {
   await assert.rejects(() => rehearseJudgeUrl(url), /wallet network rpcUrl is invalid/);
   state.walletNetwork.rpcUrl = "https://testnet-rpc.monad.xyz";
 
+  state.deployment.chainId = 91342;
+  state.walletNetwork = {
+    name: "GIWA Sepolia",
+    chainId: 91342,
+    rpcUrl: "https://sepolia-rpc.giwa.io",
+    nativeCurrency: "ETH",
+    explorerUrl: "https://sepolia-explorer.giwa.io"
+  };
+  const giwa = await rehearseGiwaJudgeUrl(url);
+  assert.equal(giwa.ready, true);
+  assert.equal(giwa.chainId, 91342);
+  assert(giwa.checks.includes("giwa-deployment-and-readiness"));
+
+  state.walletNetwork.name = "Wrong GIWA";
+  await assert.rejects(() => rehearseGiwaJudgeUrl(url), /wallet network name must be GIWA Sepolia/);
+  state.walletNetwork.name = "GIWA Sepolia";
+
   const genericChainId = 43210;
   const genericNetworkName = "Operator Testnet";
   state.deployment.chainId = genericChainId;
@@ -195,8 +213,10 @@ try {
   );
 
   await assert.rejects(() => rehearseJudgeUrl("http://example.com"), /public judge URL must use HTTPS/);
-  console.log("Public-testnet and Monad judge URL rehearsal smoke ok");
+  console.log("Public-testnet, Monad and GIWA judge URL rehearsal smoke ok");
 } finally {
-  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  if (server.listening) {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
   await rm(directory, {recursive: true, force: true});
 }
