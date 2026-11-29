@@ -104,6 +104,9 @@ node scripts/check-testnet-reason-parity.mjs
 echo "==> Checking public-testnet deployment wrapper arguments"
 scripts/test-deploy-testnet-rfq.sh
 
+echo "==> Checking disposable GIWA demo account preparation"
+scripts/test-prepare-giwa-demo-accounts.sh
+
 echo "==> Checking public-testnet evidence refresh arguments"
 scripts/test-refresh-testnet-evidence.sh
 
