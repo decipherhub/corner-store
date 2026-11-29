@@ -3152,3 +3152,40 @@ passing
 
 - Issue #169.
 - Completed plan: `docs/exec-plans/completed/SDK-008-external-settlement-gate.md`.
+
+## DEMO-018 — Pitch-aligned public demo visual system
+
+### Behavior
+
+- The public demo uses the pitch v10 palette only: lime, navy, white, gray,
+  divider gray and the two brick negative-state colors.
+- Inter is self-hosted for interface text. Monospace remains limited to code,
+  addresses, hashes and reason-code evidence.
+- Major surfaces use square navy borders and hard offset shadows. Passed and
+  settled states use lime; blocked and not-met states use brick text/borders on
+  the soft brick background. The visual layer contains no gradients or glow.
+- Venue-customer screens use the role name `Operator`; asset and transfer-agent
+  screens use `Issuer`. The onboarding view shows the Element, Recipe, Manifest
+  and Operator layers, with Chain and the official GIWA mark in the sidebar.
+- Internal rule identifiers are hidden from the primary presentation while
+  technical evidence remains available where it is operationally meaningful.
+- Existing RFQ and local TSV behavior, trust boundaries and deployment profiles
+  are unchanged. The implementation is a separate stylesheet and static asset
+  layer so it can be reverted without changing settlement logic.
+
+### Verification
+
+- Operator dashboard smoke, static palette and asset-serving checks.
+- Fresh `tsv-style` and `reg-d` runtime E2E.
+- Headless Chrome desktop and mobile visual inspection with zero page errors.
+- `scripts/check.sh` and `git diff --check`.
+
+### State
+
+passing
+
+### Notes
+
+- Inter is redistributed under its bundled SIL Open Font License.
+- The GIWA mark is the official image served by `giwa.io`; it is used only to
+  identify the demo chain.

@@ -1994,3 +1994,16 @@ Historical implementation and verification evidence follows.
   RFQ success와 revoked-maker failure를 통과했다.
 - Toolkit config에 governance multisig alias와 required approval 수를 명시하고,
   signer material은 설정에서 제외했다.
+
+## 2026-11-29 — Pitch v10 demo visual alignment
+
+- Started a presentation-only dashboard layer for the GASOK public demo. It
+  applies the requested seven-color palette, self-hosted Inter typography,
+  square borders and hard shadows without changing RFQ or AMM execution.
+- Renamed customer-facing roles to Operator and Issuer, added the
+  Element/Recipe/Manifest/Operator layer strip and official GIWA chain mark, and
+  changed rule results to `passed` / `not met` with lime and brick semantics.
+- Fresh TSV and Reg D RFQ E2E passed. Browser automation confirmed the live
+  settlement receipt, blocked runner evidence, exact lime/brick backgrounds,
+  390px layout with no horizontal overflow and zero page errors. The full
+  Node 20 / Foundry 1.7.1 `scripts/check.sh` gate passed.

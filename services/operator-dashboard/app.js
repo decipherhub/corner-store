@@ -1,24 +1,24 @@
 const $ = (id) => document.getElementById(id);
 const profiles = {
   admin: {id: "admin", label: "Admin", role: "admin", address: null},
-  tsvInvestor: {id: "tsvInvestor", label: "Investor · TSV receipt", role: "tsvInvestor", address: null},
-  venueA: {id: "venueA", label: "Venue A · broker-dealer ATS", role: "venueA", address: null},
-  venueB: {id: "venueB", label: "Venue B · TSV-style operator", role: "venueB", address: null},
-  tokenizer: {id: "tokenizer", label: "Tokenizer · issuer / transfer agent", role: "tokenizer", address: null}
+  tsvInvestor: {id: "tsvInvestor", label: "Investor: TSV receipt", role: "tsvInvestor", address: null},
+  venueA: {id: "venueA", label: "Operator: broker-dealer ATS", role: "venueA", address: null},
+  venueB: {id: "venueB", label: "Operator: TSV-style AMM", role: "venueB", address: null},
+  tokenizer: {id: "tokenizer", label: "Issuer: asset and transfer-agent facts", role: "tokenizer", address: null}
 };
 const viewMeta = {
   dashboard: ["Overview", "Dashboard"], create: ["New request", "RFQ 거래"], rfqs: ["Requests & quotes", "My RFQs"],
   portfolio: ["Holdings", "Portfolio"], adminDashboard: ["Admin", "Dashboard"], adminMonitoring: ["Admin", "RFQ 모니터링"],
   adminUsers: ["Admin", "사용자 / 화이트리스트"], adminMaker: ["Admin", "Maker 승인 시연"],
   adminEnforcement: ["Compliance operations", "Enforcement Cases"], adminHistory: ["Admin", "거래 내역"],
-  venueBOnboarding: ["Venue B · onboarding", "Venue onboarding"],
-  venueBPool: ["Venue B · pool", "Permissioned AMM pool"],
-  venueBLimits: ["Venue B · limits", "Limits and stoppages"],
-  venueBLog: ["Venue B · records", "AMM trade log"],
-  tsvReceipt: ["Investor · receipt", "Decision receipt"],
+  venueBOnboarding: ["Operator onboarding", "Venue onboarding"],
+  venueBPool: ["Operator pool", "Permissioned AMM pool"],
+  venueBLimits: ["Operator limits", "Limits and stoppages"],
+  venueBLog: ["Operator records", "AMM trade log"],
+  tsvReceipt: ["Investor receipt", "Decision receipt"],
   venueIntegration: ["Venue integration", "External settlement gate"],
-  tokenizerAsset: ["Tokenizer · asset", "Asset and rules"],
-  tokenizerHolders: ["Tokenizer · register", "Holder evidence"]
+  tokenizerAsset: ["Issuer asset", "Asset and rules"],
+  tokenizerHolders: ["Issuer records", "Holder evidence"]
 };
 let currentProfile = profiles.admin;
 let chainState = null;
@@ -122,9 +122,9 @@ function renderTsvVenue() {
   haltBadge.className = `status-pill ${connected && haltMeasured ? (tsv.halted ? "warning" : "live") : "neutral"}`;
   const rows = Array.isArray(tsv?.tradeLog) ? tsv.tradeLog : [];
   $("tsvTradeRows").innerHTML = rows.length ? rows.map((trade) => `<tr><td><code>${escapeHtml(shortAddress(trade.executionId))}</code></td><td>${escapeHtml(trade.asset || tsv?.asset?.symbol || "—")}</td><td>${escapeHtml(trade.amount ?? "—")}</td><td><code>${escapeHtml(shortAddress(trade.policyId))}</code></td><td>${escapeHtml(trade.blockNumber ?? "—")}</td></tr>`).join("") : `<tr><td colspan="5"><div class="empty-row">${connected ? "No completed settlement evidence is available." : "No TSV-style runtime is connected."}</div></td></tr>`;
-  const settledRows = rows.map((trade) => `<tr><td>${escapeHtml(trade.blockNumber ?? "—")}</td><td><code>${escapeHtml(shortAddress(trade.buyer))}</code></td><td><span class="status-pill live">Settled</span></td><td><strong>Recipe 40 · v1</strong><small>${escapeHtml(trade.amount ?? "—")} ${escapeHtml(trade.asset || tsv?.asset?.symbol || "")}</small></td></tr>`);
+  const settledRows = rows.map((trade) => `<tr><td>${escapeHtml(trade.blockNumber ?? "—")}</td><td><code>${escapeHtml(shortAddress(trade.buyer))}</code></td><td><span class="status-pill live">Settled</span></td><td><strong>TSV-style rules</strong><small>${escapeHtml(trade.amount ?? "—")} ${escapeHtml(trade.asset || tsv?.asset?.symbol || "")}</small></td></tr>`);
   const blockedRow = tsv?.blockedProbe?.reverted
-    ? `<tr><td>—</td><td><code>${escapeHtml(shortAddress(tsv?.settlement?.buyer))}</code></td><td><span class="status-pill warning">Reverted</span></td><td><strong>TSV-VOL period limit</strong><small>Runner evidence only · no on-chain decision record</small></td></tr>`
+    ? `<tr><td>—</td><td><code>${escapeHtml(shortAddress(tsv?.settlement?.buyer))}</code></td><td><span class="status-pill warning">Blocked</span></td><td><strong>Venue period limit</strong><small>Runner evidence only. No on-chain decision record.</small></td></tr>`
     : "";
   $("tsvLimitTradeRows").innerHTML = settledRows.length || blockedRow
     ? `${blockedRow}${settledRows.join("")}`
@@ -140,10 +140,10 @@ function renderTsvReceipt() {
   source.textContent = connected ? "Local settlement evidence" : "Runtime not connected";
   source.className = `status-pill ${connected ? "live" : "neutral"}`;
   $("tsvReceiptBanner").textContent = connected
-    ? `SETTLED · Bought ${settlement.amount} ${settlement.asset || tsv.asset?.symbol || "tokens"} · block ${settlement.blockNumber}`
+    ? `SETTLED: Bought ${settlement.amount} ${settlement.asset || tsv.asset?.symbol || "tokens"} at block ${settlement.blockNumber}`
     : "No connected settlement evidence.";
   $("tsvReceiptBanner").className = `settlement-banner ${connected ? "live" : "neutral"}`;
-  $("tsvReceiptResult").textContent = connected ? "PASS · checked at settlement" : "Unavailable";
+  $("tsvReceiptResult").textContent = connected ? "passed at settlement" : "Unavailable";
   $("tsvReceiptPolicy").textContent = connected ? shortAddress(settlement.policyId) : "—";
   $("tsvReceiptVenue").textContent = connected ? shortAddress(tsv.venue) : "—";
   $("tsvReceiptTransaction").textContent = connected ? shortAddress(settlement.transactionHash) : "—";
@@ -163,9 +163,9 @@ function renderTokenizer() {
   $("tokenizerAssetName").textContent = asset.name;
   $("tokenizerAssetAddress").textContent = optionalAddress(asset.address);
   $("tokenizerAssetProfile").textContent = chainState.assetProfile || "—";
-  $("tokenizerExecutionPath").textContent = `${tsvProfile ? "AMM" : (chainState.presentation.execution?.venueType || "RFQ")} · settlement-time checks`;
+  $("tokenizerExecutionPath").textContent = `${tsvProfile ? "AMM" : (chainState.presentation.execution?.venueType || "RFQ")} with settlement-time checks`;
   $("tokenizerManifest").textContent = deployment.manifestStatus === 2
-    ? `Active · ${chainState.assetProfile}`
+    ? `Active for ${chainState.assetProfile}`
     : "Not active";
   $("tokenizerPolicyRegistry").textContent = optionalAddress(deployment.policyRegistry);
   $("tokenizerRouter").textContent = optionalAddress(deployment.router);
@@ -177,11 +177,11 @@ function renderTokenizer() {
   const tsvTrack = tsvProfile;
   const evidenceRegistry = tsvTrack ? chainState.tsvStyle?.evidence?.identityEvidence : undefined;
   $("tokenizerIdentityTrack").textContent = tsvTrack
-    ? `A-04-v2 · TSV / DIRECT · registry ${optionalAddress(evidenceRegistry)}`
+    ? `Venue identity evidence from ${optionalAddress(evidenceRegistry)}`
     : "Accepted identity evidence not exposed";
   $("tokenizerHolderRows").innerHTML = (chainState.wallets || []).map((wallet) => {
     const participantDetail = tsvTrack
-      ? "TSV profile participant · balance evidence only"
+      ? "Venue participant. Balance evidence only."
       : (chainState.requiresQualifiedPurchaser
         ? (wallet.qualifiedPurchaser ? "RFQ qualified-purchaser fixture active" : escapeHtml(wallet.eligibilityReason || "RFQ fixture needs review"))
         : "Reg D accredited-investor fixture active");
@@ -359,9 +359,9 @@ function configurePresentation() {
   const tsvProfile = isTsvStyleProfile();
   const rfqRoles = `<optgroup label="Investor">${chainState.wallets.map((wallet) => `<option value="${escapeHtml(wallet.id)}">${escapeHtml(wallet.label)}</option>`).join("")}</optgroup><optgroup label="Demo administration"><option value="admin">Admin</option></optgroup>`;
   const venueRoles = tsvProfile
-    ? '<optgroup label="Investor"><option value="tsvInvestor">Investor · connected AMM receipt</option></optgroup><optgroup label="Venue"><option value="venueB">Venue B · TSV-style operator · AMM</option><option value="venueA" disabled>Venue A · launch --profile buidl-like or reg-d</option></optgroup>'
-    : '<optgroup label="Venue"><option value="venueA">Venue A · broker-dealer ATS · RFQ</option><option value="venueB">Venue B · TSV-style operator · AMM</option></optgroup>';
-  $("walletSelector").innerHTML = `${tsvProfile ? "" : rfqRoles}${venueRoles}<optgroup label="Issuer / transfer agent"><option value="tokenizer">Tokenizer · asset and investor records</option></optgroup>`;
+    ? '<optgroup label="Investor"><option value="tsvInvestor">Investor: connected AMM receipt</option></optgroup><optgroup label="Operator"><option value="venueB">Operator: TSV-style AMM</option><option value="venueA" disabled>Operator: launch an RFQ profile for ATS</option></optgroup>'
+    : '<optgroup label="Operator"><option value="venueA">Operator: broker-dealer ATS using RFQ</option><option value="venueB">Operator: TSV-style AMM</option></optgroup>';
+  $("walletSelector").innerHTML = `${tsvProfile ? "" : rfqRoles}${venueRoles}<optgroup label="Issuer"><option value="tokenizer">Issuer: asset and investor records</option></optgroup>`;
   const selectedAllowed = profiles[selected] && (!tsvProfile || ["tsvInvestor", "venueB", "tokenizer"].includes(profiles[selected].role));
   $("walletSelector").value = presentationInitialized && selectedAllowed
     ? selected
@@ -395,7 +395,10 @@ function configurePresentation() {
     ? "Production"
     : deployment.activationMode || "Local demo fixtures";
   $("deploymentRouter").textContent = shortAddress(deployment.router);
-  $("ribbonAsset").textContent = `${asset.name} · ERC-3643`;
+  $("ribbonAsset").textContent = `${asset.name} (${asset.symbol})`;
+  $("ribbonNetwork").textContent = Number(chainState.chainId || deployment.chainId) === 91342
+    ? "GIWA Sepolia"
+    : "Local Anvil";
   $("asset").innerHTML = `<option>${escapeHtml(asset.name)} · ${escapeHtml(asset.symbol)}</option>`;
   $("assetName").textContent = asset.name; $("assetSymbol").textContent = asset.symbol;
   $("portfolioAssetName").textContent = asset.name;
@@ -564,11 +567,11 @@ async function switchProfile() {
   $("roleBanner").innerHTML = userBlocked
     ? `<strong>현재 지갑은 적격투자자가 아닙니다.</strong> ${escapeHtml(currentProfile.eligibilityReason || "Qualified Purchaser claim missing")}`
     : venueA
-      ? "<strong>Venue A · broker-dealer ATS (demo).</strong> Matching and venue operation stay with the customer; Corner Store supplies settlement-time rule checks."
+      ? "<strong>Operator: broker-dealer ATS.</strong> Matching and venue operation stay with the customer. Corner Store checks rules at settlement."
       : venueB
-        ? `<strong>Venue B · TSV-style operator (illustrative).</strong> This demo does not state that the venue qualifies for an exemption.${isTsvStyleProfile() ? " Launch an RFQ profile for Venue A and RFQ mutation controls." : ""}`
+        ? `<strong>Operator: TSV-style AMM.</strong> This illustrative demo does not determine whether the venue qualifies for an exemption.${isTsvStyleProfile() ? " Launch an RFQ profile to view the ATS flow." : ""}`
         : tokenizer
-          ? "<strong>Tokenizer · issuer / transfer-agent facts.</strong> The Tokenizer records issuer and transfer-agent facts; it does not match orders, quote prices or operate either venue."
+          ? "<strong>Issuer: asset and transfer-agent facts.</strong> This role supplies asset facts. It does not match orders, quote prices or operate a venue."
           : "";
   if (admin) showView("adminDashboard");
   else if (tsvInvestor) {
@@ -610,7 +613,10 @@ async function switchProfile() {
 
 function precheckHtml(result) {
   if (!result) return "<div>검사 결과가 없습니다.</div>";
-  return result.checks.map((check) => `<div class="${check.pass ? "pass" : "fail"}"><span>${check.pass ? "✓" : "✕"} ${escapeHtml(check.label)}</span><strong>${check.pass ? "통과" : escapeHtml(check.reason || "실패")}</strong></div>`).join("");
+  return result.checks.map((check) => {
+    const reason = !check.pass && check.reason ? `<small>${escapeHtml(check.reason)}</small>` : "";
+    return `<div class="${check.pass ? "pass" : "fail"}"><span>${escapeHtml(check.label)}${reason}</span><strong class="check-result">${check.pass ? "passed" : "not met"}</strong></div>`;
+  }).join("");
 }
 async function runPrecheck() {
   if (currentProfile.role !== "user" || !currentProfile.address) return;
@@ -619,7 +625,7 @@ async function runPrecheck() {
     precheck = await post("/demo/precheck", {taker: currentProfile.address, amountIn, side: tradeSide});
     renderRfqEstimate(precheck);
     $("precheckRows").innerHTML = precheckHtml(precheck);
-    $("precheckVerdict").textContent = precheck.allowed ? "예상 결과: 체결 가능" : `예상 결과: 체결 불가 · ${precheck.verdict.reason || "policy rejected"}`;
+    $("precheckVerdict").textContent = precheck.allowed ? "예상 결과: 체결 가능" : `예상 결과: 체결 불가. ${precheck.verdict.reason || "policy rejected"}`;
     $("precheckCard").classList.toggle("blocked", !precheck.allowed);
     $("requestQuote").disabled = !precheck.allowed;
     $("proveCompliance").classList.toggle(
@@ -631,7 +637,7 @@ async function runPrecheck() {
       ? (investorEligible ? "QP eligible" : "QP evidence missing")
       : (investorEligible ? "Reg D fixture eligible" : "Policy blocked");
     $("assetInvestorState").className = investorEligible ? "positive" : "negative";
-    $("complianceStatus").textContent = precheck.allowed ? "Pre-check 통과 · 최종 체결 시 최신 정책을 다시 검사합니다." : precheck.verdict.reason || "현재 정책상 체결할 수 없습니다.";
+    $("complianceStatus").textContent = precheck.allowed ? "Pre-check passed. 최종 체결 시 최신 정책을 다시 검사합니다." : precheck.verdict.reason || "현재 정책상 체결할 수 없습니다.";
     $("complianceStatus").classList.toggle("blocked", !precheck.allowed);
     return precheck;
   } catch (error) {
@@ -659,7 +665,7 @@ async function setupDemo() {
     $("environmentBadge").textContent = "Ready"; $("environmentBadge").className = "status-pill live";
     $("setupChecks").classList.remove("hidden");
     const pricing = chainState.presentation.execution.pricing;
-    $("setupChecks").innerHTML = `<div><span>RFQ backend</span><strong>Ready</strong></div><div><span>Maker</span><strong>${chainState.makerApproved ? "Approved" : "Revoked"}</strong></div><div><span>Injected wallets</span><strong>${chainState.wallets.length} loaded</strong></div><div><span>Pricing source</span><strong>${escapeHtml(pricing.provider)}</strong></div><div><span>Maker inventory</span><strong>${formatBaseUnits(chainState.makerInventory.rwaBalance)} ${escapeHtml(chainState.presentation.asset.symbol)} / ${formatBaseUnits(chainState.makerInventory.quoteBalance, chainState.presentation.quoteAsset.decimals)} ${escapeHtml(chainState.presentation.quoteAsset.symbol)}</strong></div>`;
+    $("setupChecks").innerHTML = `<div><span>RFQ backend</span><strong>Ready</strong></div><div><span>Maker</span><strong>${chainState.makerApproved ? "Active" : "Removed"}</strong></div><div><span>Injected wallets</span><strong>${chainState.wallets.length} loaded</strong></div><div><span>Pricing source</span><strong>${escapeHtml(pricing.provider)}</strong></div><div><span>Maker inventory</span><strong>${formatBaseUnits(chainState.makerInventory.rwaBalance)} ${escapeHtml(chainState.presentation.asset.symbol)} / ${formatBaseUnits(chainState.makerInventory.quoteBalance, chainState.presentation.quoteAsset.decimals)} ${escapeHtml(chainState.presentation.quoteAsset.symbol)}</strong></div>`;
     setStatus("setupStatus", `Scenario v${chainState.presentation.schemaVersion} 데이터와 실제 온체인 상태를 준비했습니다.`, "good");
   } catch (error) { setStatus("setupStatus", error.message, "bad"); }
   finally { $("setupDemo").disabled = false; }
@@ -844,7 +850,7 @@ async function refreshAdmin() {
         select.closest(".claim-editor").querySelector(".claim-basis-help").textContent = qpBasisHelp(select.value);
       };
     });
-    $("makerFacts").innerHTML = `<div><span>주입된 단일 Maker</span><strong>${escapeHtml(chainState.presentation.maker.label)} · ${shortAddress(chainState.maker)}</strong></div><div><span>체결 승인</span><strong>${chainState.makerApproved ? "Approved" : "Revoked"}</strong></div><div><span>RWA inventory</span><strong>${formatBaseUnits(chainState.makerInventory.rwaBalance)} ${escapeHtml(chainState.presentation.asset.symbol)}</strong></div><div><span>Settlement inventory</span><strong>${formatBaseUnits(chainState.makerInventory.quoteBalance, chainState.presentation.quoteAsset.decimals)} ${escapeHtml(chainState.presentation.quoteAsset.symbol)}</strong></div>`;
+    $("makerFacts").innerHTML = `<div><span>주입된 단일 Maker</span><strong>${escapeHtml(chainState.presentation.maker.label)} ${shortAddress(chainState.maker)}</strong></div><div><span>체결 상태</span><strong>${chainState.makerApproved ? "Active" : "Removed"}</strong></div><div><span>RWA inventory</span><strong>${formatBaseUnits(chainState.makerInventory.rwaBalance)} ${escapeHtml(chainState.presentation.asset.symbol)}</strong></div><div><span>Settlement inventory</span><strong>${formatBaseUnits(chainState.makerInventory.quoteBalance, chainState.presentation.quoteAsset.decimals)} ${escapeHtml(chainState.presentation.quoteAsset.symbol)}</strong></div>`;
     $("revokeMaker").disabled = !chainState.makerApproved; $("restoreMaker").disabled = chainState.makerApproved;
     setStatus("makerStatus", chainState.makerApproved
       ? "현재 구성된 Maker의 quote를 체결할 수 있습니다. 이 화면은 새 Maker 등록 기능이 아니라 승인 철회 보안 시연입니다."

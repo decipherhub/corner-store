@@ -263,3 +263,17 @@ fresh demo 배포는 두 방향의 inventory와 allowance를 모두 준비하므
 - Test layers and the automated suite: `docs/testing.md`.
 - Architecture and trust boundaries: `ARCHITECTURE.md`, `docs/architecture/`.
 - Decisions: `DECISIONS.md` (D008, D009).
+
+## Pitch-aligned demo presentation
+
+The dashboard loads `pitch-v10.css` after the base stylesheet. This keeps the
+working RFQ and TSV flows unchanged while aligning the public demo with the pitch
+visual system: Inter typography, the fixed seven-color palette, square navy
+borders, hard offset shadows, lime pass/settled states and soft-brick blocked
+states. Operator and Issuer are the customer-facing role names.
+
+The bundled Inter font remains under its SIL Open Font License at
+`services/operator-dashboard/assets/fonts/INTER-LICENSE.txt`. The GIWA mark is
+used as a chain identifier and is served locally from
+`services/operator-dashboard/assets/brands/giwa-mark.webp`; no remote asset is
+loaded by the browser.
