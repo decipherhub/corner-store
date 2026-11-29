@@ -6,6 +6,12 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const server = fs.readFileSync(path.join(root, "server.js"), "utf8");
+const demoScript = fs.readFileSync(path.join(root, "..", "..", "scripts", "demo.sh"), "utf8");
+const e2eScript = fs.readFileSync(path.join(root, "..", "..", "scripts", "e2e-anvil.sh"), "utf8");
+const regDScenario = JSON.parse(fs.readFileSync(
+  path.join(root, "..", "rfq-demo-backend", "config", "reg-d-scenario.json"),
+  "utf8"
+));
 const {composeDashboardRuntime} = require(path.join(root, "runtime-state.js"));
 
 new Function(app);
@@ -15,6 +21,17 @@ const composed = composeDashboardRuntime(
   {enabled: true, source: "deployment-artifact"}
 );
 if (!composed.chainState.tsvStyle.enabled) throw new Error("TSV deployment evidence composition regression");
+if (regDScenario.asset.name !== "Demo Restricted Security" || regDScenario.asset.symbol !== "DRS") {
+  throw new Error("Reg D presentation must not reuse the BUIDL-like private-fund identity");
+}
+for (const script of [demoScript, e2eScript]) {
+  if (!script.includes("services/rfq-demo-backend/config/reg-d-scenario.json")) {
+    throw new Error("Reg D runner must select its profile-specific presentation fixture");
+  }
+}
+if (!demoScript.includes("npm run build --prefix services/toolkit")) {
+  throw new Error("demo launcher must rebuild Toolkit before Operator API startup");
+}
 for (const unavailable of [undefined, {ready: false}, {ready: true, presentation: {}}]) {
   let rejected = false;
   try { composeDashboardRuntime(unavailable, {oracle: [], fills: []}, {enabled: true}); }
@@ -31,6 +48,7 @@ for (const marker of [
   'id="tokenizerNav"', "Issuer / transfer-agent facts", 'id="tokenizerAssetView"',
   'id="tokenizerHoldersView"', 'id="tokenizerHolderRows"', 'id="tokenizerIdentityTrack"',
   'id="tokenizerInvestorRecordsNav"', 'id="tokenizerHoldersNav"', "B-02-v2",
+  'id="portfolioEligibilityNote"', 'id="adminEligibilityNote"', "Manifest status",
   'id="venueBOnboardingView"', 'id="venueBPoolView"', 'id="venueBLimitsView"', 'id="venueBLogView"',
   'id="venueIntegrationView"', 'id="tsvReceiptView"', 'id="tsvReceiptBanner"', 'id="tsvBlockedProbe"',
   'id="tsvSourceBadge"', 'id="tsvVolumeBar"', 'id="tsvLimitStatus"', 'id="tsvTradeRows"', 'id="tsvLimitTradeRows"',
@@ -67,6 +85,7 @@ for (const marker of [
   "Per-wallet A-04-v2 acceptance is not exposed by the demo API.",
   'tsvProfile ? "AMM"', 'chainState.tsvStyle?.asset',
   "Runtime not connected", "Preview only", "No TSV-style runtime is connected", "Settlement evidence",
+  "Local reference deployment", "Local settlement evidence", "Reg D accredited demo investor",
   "Runner evidence only · no on-chain decision record", "TSV-VOL period limit",
   "configurePresentation", "chainNow", "quote.taker", "Router가 체결을 거부했습니다",
   "DeployProductionCore.deployCore", "deployment.coreImplementation", "deployment.activationMode",

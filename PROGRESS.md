@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-11-29 — GASOK demo profile correctness
+
+- Kept the TSV-style AMM scenario as an explicitly labelled local reference
+  deployment instead of rushing an unreviewed public GIWA deployment before the
+  submission deadline. GIWA public evidence remains the RFQ v2 deployment.
+- Rebuilt Toolkit automatically before Operator API startup, exposed live token,
+  policy-registry and manifest-status evidence to the Tokenizer screen, and made
+  Reg D personas accurately state that all demo wallets are accredited fixtures.
+- Fresh TSV and Reg D RFQ E2E runs passed. Headless Chrome at 1440×900 showed the
+  local TSV boundary and populated Tokenizer addresses/status with no browser
+  errors; the Reg D dashboard showed DRS/accredited-fixture wording.
+- Deferred broad Korean/English localization and public TSV hosting. The remaining
+  external operator task is the unauthenticated HTTPS judge URL tracked by #177.
+
 ## 2026-11-29 Session: GASOK GIWA Delivery Readiness
 
 The GIWA Sepolia RFQ deployment was checked against the official chain identity

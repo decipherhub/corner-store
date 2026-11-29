@@ -80,7 +80,7 @@ function renderTsvVenue() {
   const connected = Boolean(tsv?.enabled);
   const sourceBadge = $("tsvSourceBadge");
   sourceBadge.textContent = connected
-    ? (tsv.source === "deployment-artifact" ? "Deployment evidence" : "Runtime evidence")
+    ? (tsv.source === "deployment-artifact" ? "Local reference deployment" : "Runtime evidence")
     : "Runtime not connected";
   sourceBadge.className = `status-pill ${connected ? "live" : "neutral"}`;
   $("tsvVenueAddress").textContent = optionalAddress(tsv?.venue);
@@ -137,7 +137,7 @@ function renderTsvReceipt() {
   const settlement = tsv?.settlement;
   const connected = Boolean(tsv?.enabled && settlement?.transactionHash);
   const source = $("tsvReceiptSource");
-  source.textContent = connected ? "Settlement evidence" : "Runtime not connected";
+  source.textContent = connected ? "Local settlement evidence" : "Runtime not connected";
   source.className = `status-pill ${connected ? "live" : "neutral"}`;
   $("tsvReceiptBanner").textContent = connected
     ? `SETTLED · Bought ${settlement.amount} ${settlement.asset || tsv.asset?.symbol || "tokens"} · block ${settlement.blockNumber}`
@@ -164,7 +164,9 @@ function renderTokenizer() {
   $("tokenizerAssetAddress").textContent = optionalAddress(asset.address);
   $("tokenizerAssetProfile").textContent = chainState.assetProfile || "—";
   $("tokenizerExecutionPath").textContent = `${tsvProfile ? "AMM" : (chainState.presentation.execution?.venueType || "RFQ")} · settlement-time checks`;
-  $("tokenizerManifest").textContent = optionalAddress(deployment.manifest || chainState.manifest);
+  $("tokenizerManifest").textContent = deployment.manifestStatus === 2
+    ? `Active · ${chainState.assetProfile}`
+    : "Not active";
   $("tokenizerPolicyRegistry").textContent = optionalAddress(deployment.policyRegistry);
   $("tokenizerRouter").textContent = optionalAddress(deployment.router);
   $("tokenizerActivation").textContent = deployment.activationMode || (deployment.productionDeployment ? "Production" : "Demo fixtures");
@@ -180,7 +182,9 @@ function renderTokenizer() {
   $("tokenizerHolderRows").innerHTML = (chainState.wallets || []).map((wallet) => {
     const participantDetail = tsvTrack
       ? "TSV profile participant · balance evidence only"
-      : (wallet.qualifiedPurchaser ? "RFQ qualified-purchaser fixture active" : escapeHtml(wallet.eligibilityReason || "RFQ fixture needs review"));
+      : (chainState.requiresQualifiedPurchaser
+        ? (wallet.qualifiedPurchaser ? "RFQ qualified-purchaser fixture active" : escapeHtml(wallet.eligibilityReason || "RFQ fixture needs review"))
+        : "Reg D accredited-investor fixture active");
     const identityDetail = tsvTrack
       ? "Per-wallet A-04-v2 acceptance is not exposed by the demo API."
       : "Per-wallet accepted identity evidence is not exposed by the demo API.";
@@ -335,6 +339,13 @@ async function loadState() {
     operatorApi("/api/v1/tsv-style").catch(() => ({enabled: false, source: "unavailable"}))
   ]);
   ({chainState, marketHistory} = composeDashboardRuntime(baseState, history, tsvStyle));
+  chainState.wallets = (chainState.wallets || []).map((wallet, index) => ({
+    ...wallet,
+    investorEligible: chainState.requiresQualifiedPurchaser ? wallet.qualifiedPurchaser : true,
+    label: chainState.requiresQualifiedPurchaser
+      ? wallet.label
+      : `Reg D accredited demo investor ${String.fromCharCode(65 + index)}`
+  }));
   stateLoadedAt = Date.now();
   for (const wallet of chainState.wallets || []) profiles[wallet.id] = {...wallet, role: "user"};
   configurePresentation();
@@ -355,8 +366,20 @@ function configurePresentation() {
   $("walletSelector").value = presentationInitialized && selectedAllowed
     ? selected
     : (tsvProfile ? "venueB" : (chainState.wallets[0]?.id || "venueA"));
-  $("tokenizerInvestorRecordsNav").classList.toggle("hidden", tsvProfile);
+  const qpProfile = Boolean(chainState.requiresQualifiedPurchaser);
+  $("tokenizerInvestorRecordsNav").classList.toggle("hidden", tsvProfile || !qpProfile);
+  document.querySelectorAll('[data-view="adminUsers"]').forEach((button) => button.classList.toggle("hidden", !qpProfile));
   $("tokenizerHoldersNav").querySelector("span").textContent = tsvProfile ? "02" : "03";
+  const claimExpiryOption = $("caseType").querySelector('option[value="claim-expiry"]');
+  claimExpiryOption.hidden = !qpProfile;
+  claimExpiryOption.disabled = !qpProfile;
+  if (!qpProfile && $("caseType").value === "claim-expiry") $("caseType").value = "adapter-boundary";
+  $("portfolioEligibilityNote").textContent = qpProfile
+    ? "Holdings remain visible when Qualified Purchaser evidence is missing; only trading is blocked."
+    : "All Reg D demo wallets are seeded with accredited-investor evidence; this profile does not demonstrate an ineligible investor."
+  $("adminEligibilityNote").textContent = qpProfile
+    ? "Manage Qualified Purchaser fixture state and Maker controls."
+    : "Reg D demo wallets are pre-seeded as accredited investors; this view shows execution and Maker controls."
   presentationInitialized = true;
   const asset = chainState.presentation.asset;
   const minimum = formatBaseUnits(asset.minimumAmountBaseUnits);
@@ -603,8 +626,11 @@ async function runPrecheck() {
       "hidden",
       !chainState?.requiresQualifiedPurchaser || precheck.wallet.qualifiedPurchaser || !chainState?.makerApproved
     );
-    $("assetInvestorState").textContent = precheck.wallet.qualifiedPurchaser ? "적격" : "비적격";
-    $("assetInvestorState").className = precheck.wallet.qualifiedPurchaser ? "positive" : "negative";
+    const investorEligible = chainState.requiresQualifiedPurchaser ? precheck.wallet.qualifiedPurchaser : true;
+    $("assetInvestorState").textContent = chainState.requiresQualifiedPurchaser
+      ? (investorEligible ? "QP eligible" : "QP evidence missing")
+      : (investorEligible ? "Reg D fixture eligible" : "Policy blocked");
+    $("assetInvestorState").className = investorEligible ? "positive" : "negative";
     $("complianceStatus").textContent = precheck.allowed ? "Pre-check 통과 · 최종 체결 시 최신 정책을 다시 검사합니다." : precheck.verdict.reason || "현재 정책상 체결할 수 없습니다.";
     $("complianceStatus").classList.toggle("blocked", !precheck.allowed);
     return precheck;
@@ -808,7 +834,7 @@ async function refreshAdmin() {
     const events = eventsPayload.events || [];
     const rejected = events.filter((e) => e.name === "RFQRejected").length;
     const settled = events.filter((e) => e.name === "RFQSettled").length;
-    $("adminStats").innerHTML = `<article class="stat-card"><span>진행 중 RFQ</span><strong>${activeRfqCount()}</strong></article><article class="stat-card"><span>오늘 거부</span><strong>${rejected}</strong></article><article class="stat-card"><span>적격 / 비적격</span><strong>${chainState.wallets.filter((w)=>w.qualifiedPurchaser).length} / ${chainState.wallets.filter((w)=>!w.qualifiedPurchaser).length}</strong></article>`;
+    $("adminStats").innerHTML = `<article class="stat-card"><span>진행 중 RFQ</span><strong>${activeRfqCount()}</strong></article><article class="stat-card"><span>오늘 거부</span><strong>${rejected}</strong></article><article class="stat-card"><span>Investor eligible / blocked</span><strong>${chainState.wallets.filter((w)=>w.investorEligible).length} / ${chainState.wallets.filter((w)=>!w.investorEligible).length}</strong></article>`;
     $("adminRecent").innerHTML = events.length ? events.slice(-6).reverse().map(eventRow).join("") : '<div class="empty-row">아직 이벤트가 없습니다.</div>';
     $("monitoringContent").innerHTML = `<div><span>세션 RFQ</span><strong>${session.rfqs.length}건</strong></div><div><span>진행 중</span><strong>${activeRfqCount()}건</strong></div><div><span>선택 RFQ</span><strong>${session.rfqId || "없음"}</strong></div><div><span>선택 상태</span><strong>${session.status || "—"}</strong></div><div><span>Quote taker</span><strong>${live ? shortAddress(live.quote.taker) : "—"}</strong></div>`;
     $("adminUserRows").innerHTML = chainState.wallets.map(renderClaimEditor).join("");

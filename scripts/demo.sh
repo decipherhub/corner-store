@@ -110,12 +110,16 @@ if [ "$PROFILE" = "tsv-style" ]; then
     --scenario "$SCENARIO_FILE" --bind-host "$BIND_HOST" --public-host "$PUBLIC_HOST" \
     --pid-file "$PID_FILE" --keep
 else
+  if [ "$PROFILE" = "reg-d" ] && [ "$SCENARIO_FILE" = "services/rfq-demo-backend/config/demo-scenario.json" ]; then
+    SCENARIO_FILE="services/rfq-demo-backend/config/reg-d-scenario.json"
+  fi
   CORNER_STORE_EVENTS="$EVENTS_FILE" scripts/e2e-anvil.sh --profile "$PROFILE" --mode "$MODE" \
     --port "$ANVIL_PORT" --backend-port "$BACKEND_PORT" --scenario "$SCENARIO_FILE" \
     --bind-host "$BIND_HOST" --public-host "$PUBLIC_HOST" --pid-file "$PID_FILE" --keep
 fi
 
 echo "==> Starting read-only Operator API"
+npm run build --prefix services/toolkit >/dev/null
 npm run build --prefix services/operator-api >/dev/null
 CORNER_STORE_CONFIG="services/toolkit/examples/corner-store.config.json"
 if [ "$PROFILE" = "tsv-style" ]; then
