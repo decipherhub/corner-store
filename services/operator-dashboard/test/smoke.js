@@ -5,6 +5,7 @@ const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+const pitchCss = fs.readFileSync(path.join(root, "pitch-v10.css"), "utf8");
 const server = fs.readFileSync(path.join(root, "server.js"), "utf8");
 const demoScript = fs.readFileSync(path.join(root, "..", "..", "scripts", "demo.sh"), "utf8");
 const e2eScript = fs.readFileSync(path.join(root, "..", "..", "scripts", "e2e-anvil.sh"), "utf8");
@@ -44,16 +45,16 @@ for (const marker of [
   'id="deploymentCore"', 'id="deploymentActivation"', 'id="deploymentRouter"',
   'id="userNav"', 'id="adminNav"', 'id="dashboardView"', 'id="createView"', 'id="rfqsView"',
   'id="portfolioView"', 'id="adminDashboardView"', 'id="adminUsersView"', 'id="adminMakerView"',
-  'id="venueANav"', 'id="venueBNav"', 'id="tsvInvestorNav"', "Broker-dealer ATS · RFQ", "TSV-style operator · AMM",
-  'id="tokenizerNav"', "Issuer / transfer-agent facts", 'id="tokenizerAssetView"',
+  'id="venueANav"', 'id="venueBNav"', 'id="tsvInvestorNav"', "Broker-dealer ATS using RFQ", "TSV-style venue using AMM",
+  'id="tokenizerNav"', "Asset and transfer-agent facts", 'id="tokenizerAssetView"',
   'id="tokenizerHoldersView"', 'id="tokenizerHolderRows"', 'id="tokenizerIdentityTrack"',
   'id="tokenizerInvestorRecordsNav"', 'id="tokenizerHoldersNav"', "B-02-v2",
   'id="portfolioEligibilityNote"', 'id="adminEligibilityNote"', "Manifest status",
   'id="venueBOnboardingView"', 'id="venueBPoolView"', 'id="venueBLimitsView"', 'id="venueBLogView"',
   'id="venueIntegrationView"', 'id="tsvReceiptView"', 'id="tsvReceiptBanner"', 'id="tsvBlockedProbe"',
   'id="tsvSourceBadge"', 'id="tsvVolumeBar"', 'id="tsvLimitStatus"', 'id="tsvTradeRows"', 'id="tsvLimitTradeRows"',
-  'id="tsvAssetComparison"', "The bound rule set decides the permitted venue type", "AMM binding rejected",
-  "Illustrative rule set", "Order Book remains <strong>not implemented</strong>", "ExternalSettlementGate v1",
+  'id="tsvAssetComparison"', "The bound rule set decides the permitted venue type", "AMM path unavailable",
+  "Illustrative rule set", "Order Book remains <strong>not implemented</strong>", "Settlement gate",
   "One test key stands in for the venue operator", "Corner Store does not perform or certify them",
   "issuer-sponsored token (demo)", "Limits and stoppages", "Stoppage controls",
   'id="adminEnforcementView"', 'id="caseType"', 'id="caseWallet"', 'id="caseCreate"',
@@ -66,7 +67,9 @@ for (const marker of [
   'id="marketChart"', 'id="marketCurrent"', 'id="marketVolume"', "Indicative RFQ mid",
   "market-range-label", "전체 기간", 'id="marketLastFill"', 'id="marketFillTape"',
   'id="confirmDialog"', 'id="demoGuide"', 'aria-modal="true"',
-  '<link rel="stylesheet" href="/styles.css">', '<script src="/runtime-state.js"></script>', '<script src="/app.js"></script>'
+  '<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/pitch-v10.css">',
+  'class="chain-badge"', "/assets/brands/giwa-mark.webp", "Element", "Recipe", "Manifest", "Operator",
+  '<script src="/runtime-state.js"></script>', '<script src="/app.js"></script>'
 ]) {
   if (!html.includes(marker)) throw new Error(`role compliance dashboard marker missing: ${marker}`);
 }
@@ -79,14 +82,14 @@ for (const marker of [
   "selectedWallet", "runPrecheck", "switchProfile", "requiresQualifiedPurchaser", "quoteConsumed",
   "renderTsvVenue", "renderTsvReceipt", "chainState.tsvStyle", "/api/v1/tsv-style", "executionEnabled",
   "composeDashboardRuntime", 'role === "venueA"', 'role === "venueB"', 'role === "tsvInvestor"',
-  "renderTokenizer", 'role === "tokenizer"', "The Tokenizer records issuer and transfer-agent facts",
-  'chainState?.assetProfile === "tsv-style"', "Venue A · launch --profile buidl-like or reg-d",
+  "renderTokenizer", 'role === "tokenizer"', "This role supplies asset facts",
+  'chainState?.assetProfile === "tsv-style"', "Operator: launch an RFQ profile for ATS",
   '$("tokenizerHoldersNav").querySelector("span").textContent = tsvProfile ? "02" : "03"',
   "Per-wallet A-04-v2 acceptance is not exposed by the demo API.",
   'tsvProfile ? "AMM"', 'chainState.tsvStyle?.asset',
   "Runtime not connected", "Preview only", "No TSV-style runtime is connected", "Settlement evidence",
   "Local reference deployment", "Local settlement evidence", "Reg D accredited demo investor",
-  "Runner evidence only · no on-chain decision record", "TSV-VOL period limit",
+  "Runner evidence only. No on-chain decision record.", "Venue period limit",
   "configurePresentation", "chainNow", "quote.taker", "Router가 체결을 거부했습니다",
   "DeployProductionCore.deployCore", "deployment.coreImplementation", "deployment.activationMode",
   "Scenario fixture", "Live · executable", "refreshAdmin", "saveClaim", "setMaker"
@@ -105,6 +108,15 @@ for (const marker of [
 ]) {
   if (!app.includes(marker)) throw new Error(`dashboard API/state marker missing: ${marker}`);
 }
+
+for (const marker of [
+  "#E2FF3B", "#0F1B33", "#FFFFFF", "#4A5568", "#C9CED8", "#A32A1F", "#FBECE9",
+  "@font-face", "/assets/fonts/InterVariable.woff2", "10px 10px 0 var(--navy)",
+  ".compliance-layers", ".chain-badge", 'font-family: "Inter"'
+]) {
+  if (!pitchCss.includes(marker)) throw new Error(`pitch visual system marker missing: ${marker}`);
+}
+if (/gradient\(/i.test(pitchCss)) throw new Error("pitch visual system must not use gradients");
 
 if (app.includes("Qualified-purchaser demo claim active")) {
   throw new Error("TSV Tokenizer must not present qualified-purchaser state as A-04-v2 identity evidence");
@@ -139,7 +151,8 @@ for (const marker of [
 }
 
 for (const marker of [
-  '"/styles.css"', '"/runtime-state.js"', '"/app.js"', "CORNER_STORE_OPERATOR_API", "CORNER_STORE_RFQ_BACKEND",
+  '"/styles.css"', '"/pitch-v10.css"', '"/assets/fonts/InterVariable.woff2"',
+  '"/assets/brands/giwa-mark.webp"', '"/runtime-state.js"', '"/app.js"', "CORNER_STORE_OPERATOR_API", "CORNER_STORE_RFQ_BACKEND",
   'path.startsWith("/rfq-api/")', "proxyRfqBackend"
 ]) {
   if (!server.includes(marker)) throw new Error(`dashboard server marker missing: ${marker}`);

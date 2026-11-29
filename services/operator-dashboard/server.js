@@ -11,6 +11,9 @@ const assets = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/styles.css": ["styles.css", "text/css; charset=utf-8"],
+  "/pitch-v10.css": ["pitch-v10.css", "text/css; charset=utf-8"],
+  "/assets/fonts/InterVariable.woff2": ["assets/fonts/InterVariable.woff2", "font/woff2"],
+  "/assets/brands/giwa-mark.webp": ["assets/brands/giwa-mark.webp", "image/webp"],
   "/runtime-state.js": ["runtime-state.js", "text/javascript; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"]
 };
