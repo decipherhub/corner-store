@@ -63,6 +63,8 @@ async function handle(
     if (req.method === "GET" && req.url === "/") return sendFile(res, resolve(publicDir, "index.html"), "text/html");
     if (req.method === "GET" && req.url === "/app.js") return sendFile(res, resolve(publicDir, "app.js"), "text/javascript");
     if (req.method === "GET" && req.url === "/styles.css") return sendFile(res, resolve(publicDir, "styles.css"), "text/css");
+    if (req.method === "GET" && req.url === "/assets/InterVariable.woff2") return sendFile(res, resolve(publicDir, "assets/InterVariable.woff2"), "font/woff2");
+    if (req.method === "GET" && req.url === "/assets/giwa-mark.webp") return sendFile(res, resolve(publicDir, "assets/giwa-mark.webp"), "image/webp");
     if (req.method === "GET" && req.url === "/vendor/ethers.js") return sendFile(res, ethersBundle, "text/javascript");
     if (req.method === "GET" && req.url === "/api/state") {
       return json(res, 200, await runtimeCall(() => runtime.publicState()));

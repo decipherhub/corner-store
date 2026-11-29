@@ -31,8 +31,8 @@ async function load() {
     ? {timestamp: state.readiness.chainTimestamp, observedAt: performance.now()}
     : undefined;
   $("deployment").textContent = state.deployment.deploymentId;
-  $("network").textContent = `Chain ${state.deployment.chainId} · source ${short(state.deployment.sourceCommit)} · ${state.deployment.transactionCount ?? "—"} transactions`;
-  $("asset").textContent = `${state.tokens.rwa.name} (${state.tokens.rwa.symbol}) · demo testnet asset`;
+  $("network").textContent = `${state.walletNetwork?.name || "GIWA Sepolia"} / Chain ID ${state.deployment.chainId}`;
+  $("asset").textContent = `${state.tokens.rwa.name} (${state.tokens.rwa.symbol})`;
   $("rate").textContent = state.pricing.display;
   renderReadiness();
   renderContracts();
@@ -107,7 +107,7 @@ async function refreshWallet() {
   if (!account) return;
   const wallet = await api(`/api/wallet/${account}`);
   $("wallet-state").textContent =
-    `${state.tokens.rwa.symbol} ${wallet.balances.rwaDisplay} · ${state.tokens.quote.symbol} ${wallet.balances.quoteDisplay} · QP ${wallet.qualifiedPurchaser.allowed ? "eligible" : "not eligible"}`;
+    `${state.tokens.rwa.symbol} ${wallet.balances.rwaDisplay} / ${state.tokens.quote.symbol} ${wallet.balances.quoteDisplay} / QP ${wallet.qualifiedPurchaser.allowed ? "eligible" : "not eligible"}`;
 }
 
 function updateSide() {
@@ -123,6 +123,7 @@ function updateSide() {
   $("approve").disabled = true;
   $("execute").disabled = true;
   $("quote-status").textContent = "None";
+  $("quote-status").classList.remove("settled");
   $("estimated").textContent = "—";
   hideBlockPanel();
 }
@@ -141,7 +142,7 @@ async function runPrecheck() {
   $("precheck-result").className = `result ${result.allowed ? "pass" : "fail"}`;
   $("precheck-result").textContent = result.allowed
     ? "Pre-check passed. The Router will evaluate current policy again at settlement."
-    : `Blocked · ${result.explanation?.title || result.checks.filter((check) => !check.pass).map((check) => check.name).join(", ")}`;
+    : `BLOCKED: ${result.explanation?.title || result.checks.filter((check) => !check.pass).map((check) => check.name).join(", ")}`;
   renderBlockPanel(result.explanation);
   $("request").disabled = !result.allowed;
   addTrace("Compliance pre-check", result.allowed ? "Allowed" : `Rejected ${result.reasonCode}`, !result.allowed);
@@ -166,6 +167,7 @@ async function requestQuote() {
   ];
   document.querySelectorAll("#quote-details dd").forEach((node, index) => { node.textContent = values[index]; });
   $("quote-status").textContent = "Signed";
+  $("quote-status").classList.remove("settled");
   $("approve").disabled = false;
   $("execute").disabled = true;
   addTrace("Maker quote", `Signed nonce ${q.nonce}`);
@@ -199,7 +201,7 @@ async function execute() {
     const receipt = await transaction.wait();
     const confirmationMs = Math.round(performance.now() - confirmationStartedAt);
     const confirmationSeconds = confirmationMs / 1000;
-    addTrace("Asset movement", `Confirmed in block ${receipt.blockNumber} · ${confirmationSeconds.toFixed(2)}s after submission`);
+    addTrace("Asset movement", `Confirmed in block ${receipt.blockNumber}. ${confirmationSeconds.toFixed(2)}s after submission`);
     lastEvidence = {
       schemaVersion: 1,
       kind: "corner-store-public-testnet-rfq-settlement",
@@ -221,11 +223,13 @@ async function execute() {
       confirmationMs
     };
     $("download-evidence").disabled = false;
-    $("quote-status").textContent = "Filled";
+    $("quote-status").textContent = "SETTLED";
+    $("quote-status").classList.add("settled");
     await refreshWallet();
   } catch (error) {
     addTrace("Router settlement", readableError(error), true);
     $("quote-status").textContent = "Rejected";
+    $("quote-status").classList.remove("settled");
   }
 }
 
@@ -239,7 +243,7 @@ function amountBaseUnits() {
 function renderReadiness() {
   const checks = [
     ["Manifest active", state.readiness.manifestActive],
-    ["Maker approved", state.readiness.makerApproved],
+    ["Maker active", state.readiness.makerApproved],
     ["Maker RWA inventory", BigInt(state.readiness.makerRwa) > 0n],
     ["Maker quote inventory", BigInt(state.readiness.makerQuote) > 0n],
     ["Maker RWA allowance", BigInt(state.readiness.makerRwaAllowance) > 0n],
@@ -265,7 +269,7 @@ function renderContracts() {
 function renderScenarios() {
   const network = state.walletNetwork;
   $("wallet-network").innerHTML = network
-    ? `Wallet network · <strong>${escapeHtml(network.name)}</strong> · Chain ID <code>${network.chainId}</code> · RPC <code>${escapeHtml(network.rpcUrl)}</code> · Currency <code>${escapeHtml(network.nativeCurrency)}</code>`
+    ? `Wallet network <strong>${escapeHtml(network.name)}</strong> / Chain ID <code>${network.chainId}</code> / RPC <code>${escapeHtml(network.rpcUrl)}</code> / Currency <code>${escapeHtml(network.nativeCurrency)}</code>`
     : `Use the network details supplied with deployment chain <code>${state.deployment.chainId}</code>.`;
   $("scenarios").innerHTML = state.scenarios.map((scenario) => `
     <article class="scenario-card ${scenario.enabled === false ? "disabled" : ""}">
@@ -317,14 +321,14 @@ function timingText(timing) {
   if (timing.availableAt) {
     const chainTime = currentChainTime();
     const suffix = chainTime === undefined
-      ? " · Refresh to load the onchain countdown"
+      ? ". Refresh to load the onchain countdown"
       : Number(timing.availableAt) > chainTime
-        ? ` · about ${formatDuration(Number(timing.availableAt) - chainTime)} remaining`
-        : " · Retry now";
+        ? `. About ${formatDuration(Number(timing.availableAt) - chainTime)} remaining`
+        : ". Retry now";
     return `${formatDateTime(timing.availableAt)}${suffix}`;
   }
   if (timing.evidenceExpiredAt) {
-    return `Evidence expired ${formatDateTime(timing.evidenceExpiredAt)} · Test operator refresh required`;
+    return `Evidence expired ${formatDateTime(timing.evidenceExpiredAt)}. Test operator refresh required`;
   }
   return timing.note;
 }

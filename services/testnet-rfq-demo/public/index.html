@@ -3,21 +3,31 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Corner Store · Public Testnet RFQ</title>
+    <title>Corner Store | Public Testnet RFQ</title>
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
     <header>
-      <div>
-        <span class="eyebrow">CORNER STORE</span>
-        <h1>Public Testnet RFQ</h1>
+      <div class="brand-lockup">
+        <span class="brand-mark">C</span>
+        <div>
+          <span class="eyebrow">CORNER STORE</span>
+          <h1>Public Testnet RFQ</h1>
+        </div>
       </div>
-      <button id="connect">Connect wallet</button>
+      <div class="header-actions">
+        <div class="chain-mark"><span>Chain</span><img src="/assets/giwa-mark.webp" alt="GIWA mark"><strong>GIWA Sepolia</strong></div>
+        <button id="connect">Connect wallet</button>
+      </div>
     </header>
 
     <div class="notice">
       <strong>Reference environment</strong>
       Demo TA claims and test assets are used. Corner Store evaluates configured compliance policies; results are technical demo outputs, not legal or regulatory determinations. Your wallet signs approvals and Router settlement; the server only signs the Maker quote.
+    </div>
+
+    <div class="layer-strip" aria-label="Corner Store compliance layers">
+      <span>Element</span><i></i><span>Recipe</span><i></i><span>Manifest</span><i></i><span>Operator</span><i></i><span>Chain</span>
     </div>
 
     <main>
@@ -43,7 +53,7 @@
         <article class="trade-card">
           <div class="section-title">
             <div>
-              <span class="eyebrow">01 · INTENT</span>
+              <span class="eyebrow">STEP 01</span>
               <h2>Create RFQ</h2>
             </div>
             <span id="rate" class="pill">—</span>
@@ -65,7 +75,7 @@
           <button id="precheck" class="secondary" disabled>Run compliance pre-check</button>
           <div id="precheck-result" class="result neutral">Connect wallet to begin.</div>
           <aside id="block-panel" class="block-panel hidden" aria-live="polite">
-            <span class="eyebrow">WHY THIS TRADE IS BLOCKED</span>
+            <span class="eyebrow">BLOCKED</span>
             <h3 id="block-title">Policy check required</h3>
             <p id="block-detail"></p>
             <div class="block-guidance">
@@ -84,7 +94,7 @@
         <article class="trade-card">
           <div class="section-title">
             <div>
-              <span class="eyebrow">02 · REVIEW</span>
+              <span class="eyebrow">STEP 02</span>
               <h2>Firm quote</h2>
             </div>
             <span id="quote-status" class="pill">None</span>
@@ -105,7 +115,7 @@
       <section class="evidence">
         <div class="section-title">
           <div>
-            <span class="eyebrow">03 · EVIDENCE</span>
+            <span class="eyebrow">STEP 03</span>
             <h2>Execution trace</h2>
           </div>
           <div class="evidence-actions">

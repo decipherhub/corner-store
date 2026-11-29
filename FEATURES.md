@@ -3152,3 +3152,30 @@ passing
 
 - Issue #169.
 - Completed plan: `docs/exec-plans/completed/SDK-008-external-settlement-gate.md`.
+
+## DEMO-019 — GIWA v2 recording presentation
+
+### Behavior
+
+- The public-testnet RFQ page uses the pitch v10 seven-color visual system and a
+  self-hosted Inter font without changing wallet signing or settlement behavior.
+- GIWA Sepolia, chain ID 91342 and the official GIWA mark are visible in the first
+  recording frame.
+- Element, Recipe, Manifest, Operator and Chain layers are visible above the live
+  deployment state.
+- Successful settlement uses `SETTLED` with lime treatment. Blocked policy results
+  use `BLOCKED` with the soft-brick treatment and preserve the evidence-backed
+  availability time.
+- Time strings are rendered in explicit English formats instead of inheriting the
+  recorder's browser locale.
+
+### Verification
+
+- `npm test --prefix services/testnet-rfq-demo`
+- 1920x1080 headless Chrome render against the live GIWA v2 runtime
+- static palette, asset-serving and no-gradient smoke assertions
+- `git diff --check`
+
+### State
+
+passing

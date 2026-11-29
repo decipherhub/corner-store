@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-11-30 — GIWA v2 recording-page alignment
+
+- Applied the pitch v10 seven-color, self-hosted Inter, square-border and hard-shadow
+  system directly to the wallet-signed GIWA v2 page used for recording.
+- Added the official GIWA mark, explicit GIWA Sepolia identity, the
+  Element/Recipe/Manifest/Operator/Chain strip, and requested `SETTLED` / `BLOCKED`
+  visual states. Quote expiry and holding-period availability now remain English
+  regardless of the recorder's browser locale.
+- The public-testnet demo smoke test passed. A fresh 1920x1080 Chrome render showed
+  the verified v2 deployment, GIWA Sepolia chain ID, readiness, RFQ flow and
+  execution trace in one recording frame with no gradient or unsupported colors.
+
 ## 2026-11-29 — GASOK demo profile correctness
 
 - Kept the TSV-style AMM scenario as an explicitly labelled local reference
