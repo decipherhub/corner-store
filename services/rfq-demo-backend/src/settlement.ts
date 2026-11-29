@@ -229,6 +229,9 @@ export class DemoSettlementService {
       coreImplementation: string;
       activationMode: string;
       productionDeployment: boolean;
+      asset: string;
+      policyRegistry: string;
+      manifestStatus: number;
       router: string;
       rfqAdapter: string;
     };
@@ -243,15 +246,21 @@ export class DemoSettlementService {
     wallets: DemoWalletState[];
     marketPrice: DemoMarketPriceState;
     suggestedTradeAmounts: DemoSuggestedTradeAmounts;
-    presentation: DemoBackendConfig["scenario"];
+    presentation: DemoBackendConfig["scenario"] & {
+      asset: DemoBackendConfig["scenario"]["asset"] & {address: string};
+      quoteAsset: DemoBackendConfig["scenario"]["quoteAsset"] & {address: string};
+    };
   }> {
     const makerApproved = await this.makerApproved();
     const network = await this.provider.getNetwork();
     const wallets = await Promise.all([...this.wallets.values()].map((entry) => this.walletState(entry)));
     const latest = await this.latestBlock();
     const qp = new Contract(this.requiredArtifact("qualifiedPurchaser"), QP_ABI, this.provider);
+    const policyRegistry = this.requiredArtifact("policyReg");
+    const policy = new Contract(policyRegistry, POLICY_ABI, this.provider);
     const rwa = new Contract(this.config.artifact.rwaToken, ERC20_ABI, this.provider);
     const quote = new Contract(this.config.artifact.quote, ERC20_ABI, this.provider);
+    const manifestStatus = Number(await policy.statusOf(this.config.artifact.rwaToken));
     return {
       ready: makerApproved && Number(network.chainId) === this.config.chainId,
       assetProfile: this.config.artifact.assetProfile,
@@ -259,6 +268,9 @@ export class DemoSettlementService {
         coreImplementation: this.config.artifact.coreDeployment ?? "legacy-demo-stack",
         activationMode: this.config.artifact.activationMode ?? "unspecified",
         productionDeployment: this.config.artifact.productionDeployment === true,
+        asset: this.config.artifact.rwaToken,
+        policyRegistry,
+        manifestStatus,
         router: this.config.artifact.router,
         rfqAdapter: this.config.artifact.rfqAdapter
       },
@@ -276,7 +288,11 @@ export class DemoSettlementService {
       wallets,
       marketPrice: this.pricing.state(),
       suggestedTradeAmounts: this.pricing.suggestedTradeAmounts(),
-      presentation: this.config.scenario
+      presentation: {
+        ...this.config.scenario,
+        asset: {...this.config.scenario.asset, address: this.config.artifact.rwaToken},
+        quoteAsset: {...this.config.scenario.quoteAsset, address: this.config.artifact.quote}
+      }
     };
   }
 

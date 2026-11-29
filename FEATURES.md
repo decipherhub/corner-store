@@ -82,6 +82,9 @@ passing
 - Public wording distinguishes reverted blocked attempts from successful
   settlements whose policy/check evidence is recorded, and labels the fictional
   listed-stock fixture as issuer-sponsored.
+- Final GASOK polish keeps Venue B explicitly local, rebuilds Toolkit before the
+  dashboard starts, exposes live Tokenizer binding evidence and gives the Reg D
+  runner its own neutral DRS presentation fixture instead of BUIDL/QP wording.
 
 ## CORE-015: Compliance Reporting and Settlement Reconstruction
 

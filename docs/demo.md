@@ -8,6 +8,27 @@ Manifest / Operator) work end-to-end.
 
 This is feature `E2E-001` (see `FEATURES.md`).
 
+## GASOK Submission Boundary
+
+- The public GIWA Sepolia deployment is the **RFQ / Venue A** profile recorded in
+  `deployments/public/giwa-sepolia-rfq-v2-91342.json`.
+- The **TSV-style / Venue B** profile remains a local Anvil reference deployment.
+  Record it with `scripts/demo.sh --profile tsv-style`; the dashboard labels the
+  connected evidence `Local reference deployment`. Do not describe it as a GIWA
+  deployment or public live venue.
+- `scripts/demo.sh` rebuilds Toolkit before starting Operator API so an older
+  local `dist/` cannot reject the `tsv-style` profile.
+- Use `buidl-like` for the Qualified Purchaser rejection scene. The `reg-d`
+  profile seeds every demo wallet with accredited-investor evidence and therefore
+  intentionally does not provide an "ineligible investor" persona. Its default
+  presentation fixture is `reg-d-scenario.json` (`Demo Restricted Security`,
+  `DRS`) rather than the BUIDL-like private-fund fixture.
+
+A public TSV deployment would require a separate external signer/key boundary,
+venue-owned governance/operator addresses, funded participants, approvals,
+liquidity and a deployment/recovery runbook. Those controls are not added as a
+deadline shortcut; the local reference boundary is the safe submission fallback.
+
 ## TSV-style Venue Scenario
 
 Feature `DEMO-017` adds a separate illustrative venue-customer scenario under

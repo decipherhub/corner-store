@@ -60,6 +60,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ "$ASSET_PROFILE" = "reg-d" ] && [ "$SCENARIO_FILE" = "services/rfq-demo-backend/config/demo-scenario.json" ]; then
+  SCENARIO_FILE="services/rfq-demo-backend/config/reg-d-scenario.json"
+fi
+
 case "$ASSET_PROFILE" in
   buidl-like|reg-d) ;;
   *) echo "invalid --profile: $ASSET_PROFILE (expected buidl-like or reg-d)" >&2; exit 2 ;;
