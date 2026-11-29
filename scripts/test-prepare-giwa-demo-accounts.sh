@@ -7,6 +7,14 @@ trap 'rm -rf -- "$TMP_DIR"' EXIT
 OUTPUT_DIR="$TMP_DIR/credentials with space"
 DEPLOYER=0x0000000000000000000000000000000000000001
 
+file_mode() {
+  if stat -f '%Lp' "$1" >/dev/null 2>&1; then
+    stat -f '%Lp' "$1"
+  else
+    stat -c '%a' "$1"
+  fi
+}
+
 output=$("$ROOT/scripts/prepare-giwa-demo-accounts.sh" \
   --deployer-address "$DEPLOYER" \
   --output-dir "$OUTPUT_DIR" \
@@ -16,9 +24,9 @@ if grep -Eq '0x[0-9a-fA-F]{64}' <<<"$output"; then
   exit 1
 fi
 
-test "$(stat -f '%Lp' "$OUTPUT_DIR")" = 700
+test "$(file_mode "$OUTPUT_DIR")" = 700
 for file in keystore-password maker.key mock-issuer.key giwa-demo.env; do
-  test "$(stat -f '%Lp' "$OUTPUT_DIR/$file")" = 600
+  test "$(file_mode "$OUTPUT_DIR/$file")" = 600
 done
 
 python3 - "$OUTPUT_DIR" <<'PY'
