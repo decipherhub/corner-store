@@ -349,6 +349,8 @@ assert(app.includes('window.ethereum.on("accountsChanged"'));
 assert(app.includes('window.ethereum.on("chainChanged"'));
 assert(app.includes("Latest configured compliance policy passed"));
 assert(app.includes("No evidence-backed availability time is available."));
+assert(app.includes('toLocaleTimeString("en-GB"'));
+assert(app.includes('toLocaleString("en-US"'));
 const runtimeSource = readFileSync(join(__dirname, "../../../src/runtime.ts"), "utf8");
 assert(runtimeSource.includes("Qualified Purchaser (QP) claim required"));
 assert(runtimeSource.includes("choose Buy DRS"));
