@@ -28,6 +28,14 @@ artifact was written as `deployments/public/giwa-sepolia-rfq-v1-91342.json`.
 Participant and Maker token allowances remain zero, so this deployment is not yet
 presented as trade-ready or as a public judge URL.
 
+The missing historical Maker key is not reused. A new credential preparation
+helper now takes only a separately controlled deployer public address and creates
+encrypted disposable Maker, investor and mock-issuer keystores outside the
+repository. It emits a private sourceable GIWA runtime file, refuses overwrite and
+has a smoke test for permissions, unique actors, shell-safe values and fail-closed
+reruns. This keeps deployer custody with the operator while making the remaining
+demo-only actors reproducible without committing secrets.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative

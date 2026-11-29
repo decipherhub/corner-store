@@ -154,6 +154,23 @@ cast wallet import corner-store-testnet --interactive
 Participant wallets can use their existing wallet software. They do not need to
 expose keys to the deployment script.
 
+For a short-lived GIWA demo, the repository can instead create encrypted,
+disposable Maker, investor and mock-issuer wallets after the operator has created
+the separately controlled deployer. Pass only the deployer's public address:
+
+```sh
+scripts/prepare-giwa-demo-accounts.sh \
+  --deployer-address 0xYOUR_DEPLOYER_ADDRESS
+```
+
+The command refuses to overwrite an existing credential directory. It writes
+encrypted Foundry keystores, a random keystore password, the Maker runtime key and
+a sourceable `giwa-demo.env` under
+`~/.local/share/corner-store/giwa-sepolia-rfq-v2/`, all outside the repository.
+The deployer private key is never requested or copied. Back up that directory in
+an approved secret store, fund only the public participant addresses printed by
+the command, and never commit or send its password, key or environment files.
+
 ## 3. Configure Runtime Inputs
 
 From the repository root:
