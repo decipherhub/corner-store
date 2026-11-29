@@ -36,6 +36,14 @@ has a smoke test for permissions, unique actors, shell-safe values and fail-clos
 reruns. This keeps deployer custody with the operator while making the remaining
 demo-only actors reproducible without committing secrets.
 
+A replacement `giwa-sepolia-rfq-v2` stack was then broadcast from source commit
+`f146ed2` with the newly controlled deployer and disposable demo actors. All 118
+transactions completed and the independent read-only verifier confirmed the v2
+token, Engine, Router, RFQ adapter, ownership and activation wiring. The append-only
+artifact is `deployments/public/giwa-sepolia-rfq-v2-91342.json`; v1 remains historical
+evidence only. Participant gas and allowances are still required before the v2
+runtime is presented as trade-ready.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative
