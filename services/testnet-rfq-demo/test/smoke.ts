@@ -340,6 +340,8 @@ assert(html.includes('class="chain-mark"'));
 assert(html.includes('class="layer-strip"'));
 assert(html.includes('src="/assets/giwa-mark.webp"'));
 assert(html.includes('>BLOCKED<'));
+assert(html.includes("Venue readiness"));
+assert(html.includes("Prerequisites for accepting an investor request."));
 assert.doesNotMatch(html, /Mock Restricted Stock|mRSTK/);
 const app = readFileSync(join(__dirname, "../../../public/app.js"), "utf8");
 assert(app.includes('kind: "corner-store-public-testnet-rfq-settlement"'));

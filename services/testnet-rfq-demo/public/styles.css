@@ -111,10 +111,11 @@ article, .evidence, details {
 }
 .hero-grid article { min-height: 125px; }
 .muted { color: var(--gray); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.readiness-help { margin: 5px 0 8px; color: var(--gray); font-size: 10px; }
 .status-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: 11px; }
 .status-list span { padding: 6px 8px; color: var(--navy); background: var(--lime); border: 1px solid var(--navy); font-weight: 750; }
-.status-list span::before { content: "PASS"; margin-right: 7px; font-size: 8px; font-weight: 900; }
-.status-list span.fail::before { content: "NOT MET"; }
+.status-list span::before { content: "READY"; margin-right: 7px; font-size: 8px; font-weight: 900; }
+.status-list span.fail::before { content: "NOT READY"; }
 .status-list span.fail { color: var(--brick); background: var(--brick-soft); border-color: var(--brick); }
 
 .trade-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
