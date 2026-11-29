@@ -342,6 +342,7 @@ assert(html.includes('src="/assets/giwa-mark.webp"'));
 assert(html.includes('>BLOCKED<'));
 assert(html.includes("Venue readiness"));
 assert(html.includes("Prerequisites for accepting an investor request."));
+assert(html.includes("These are repeatable test cases, not live trade results."));
 assert.doesNotMatch(html, /Mock Restricted Stock|mRSTK/);
 const app = readFileSync(join(__dirname, "../../../public/app.js"), "utf8");
 assert(app.includes('kind: "corner-store-public-testnet-rfq-settlement"'));
@@ -359,6 +360,7 @@ assert(app.includes('toLocaleTimeString("en-GB"'));
 assert(app.includes('toLocaleString("en-US"'));
 assert(app.includes('textContent = "SETTLED"'));
 assert(app.includes('"Maker active"'));
+assert(app.includes("filter((scenario) => scenario.enabled !== false)"));
 const css = readFileSync(join(__dirname, "../../../public/styles.css"), "utf8");
 for (const color of ["#E2FF3B", "#0F1B33", "#FFFFFF", "#4A5568", "#C9CED8", "#A32A1F", "#FBECE9"]) {
   assert(css.includes(color), `missing pitch color ${color}`);

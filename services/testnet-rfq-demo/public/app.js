@@ -271,8 +271,8 @@ function renderScenarios() {
   $("wallet-network").innerHTML = network
     ? `Wallet network <strong>${escapeHtml(network.name)}</strong> / Chain ID <code>${network.chainId}</code> / RPC <code>${escapeHtml(network.rpcUrl)}</code> / Currency <code>${escapeHtml(network.nativeCurrency)}</code>`
     : `Use the network details supplied with deployment chain <code>${state.deployment.chainId}</code>.`;
-  $("scenarios").innerHTML = state.scenarios.map((scenario) => `
-    <article class="scenario-card ${scenario.enabled === false ? "disabled" : ""}">
+  $("scenarios").innerHTML = state.scenarios.filter((scenario) => scenario.enabled !== false).map((scenario) => `
+    <article class="scenario-card">
       <strong>${escapeHtml(scenario.title)}</strong>
       <code>${escapeHtml(scenario.wallet)}</code>
       <span>${escapeHtml(scenario.instruction)}</span>
