@@ -161,7 +161,7 @@ async function requestQuote() {
     short(q.maker),
     `${ethers.formatUnits(q.amountIn, input.decimals)} ${input.symbol}`,
     `${ethers.formatUnits(q.amountOut, output.decimals)} ${output.symbol}`,
-    new Date(q.expiry * 1000).toLocaleTimeString(),
+    formatTime(q.expiry),
     q.nonce
   ];
   document.querySelectorAll("#quote-details dd").forEach((node, index) => { node.textContent = values[index]; });
@@ -321,10 +321,10 @@ function timingText(timing) {
       : Number(timing.availableAt) > chainTime
         ? ` · about ${formatDuration(Number(timing.availableAt) - chainTime)} remaining`
         : " · Retry now";
-    return `${new Date(Number(timing.availableAt) * 1000).toLocaleString()}${suffix}`;
+    return `${formatDateTime(timing.availableAt)}${suffix}`;
   }
   if (timing.evidenceExpiredAt) {
-    return `Evidence expired ${new Date(Number(timing.evidenceExpiredAt) * 1000).toLocaleString()} · Test operator refresh required`;
+    return `Evidence expired ${formatDateTime(timing.evidenceExpiredAt)} · Test operator refresh required`;
   }
   return timing.note;
 }
@@ -332,6 +332,26 @@ function timingText(timing) {
 function currentChainTime() {
   if (!chainClock) return undefined;
   return chainClock.timestamp + Math.floor((performance.now() - chainClock.observedAt) / 1000);
+}
+
+function formatTime(timestamp) {
+  return new Date(Number(timestamp) * 1000).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  });
+}
+
+function formatDateTime(timestamp) {
+  return new Date(Number(timestamp) * 1000).toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: "short"
+  });
 }
 
 function formatDuration(seconds) {
