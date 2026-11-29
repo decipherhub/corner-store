@@ -326,12 +326,15 @@ account facilitator with this public-network runtime.
 
 | Network | Artifact | RWA token | Router | Engine | RFQ adapter |
 | --- | --- | --- | --- | --- | --- |
+| GIWA Sepolia (`91342`, RFQ v2) | [`giwa-sepolia-rfq-v2-91342.json`](./deployments/public/giwa-sepolia-rfq-v2-91342.json) | [`0x5eA0…8798`](https://sepolia-explorer.giwa.io/address/0x5eA092Ef5e147975c50775F1f607c0224A2c8798) | [`0x19e3…3b4c`](https://sepolia-explorer.giwa.io/address/0x19e3d2D81D468520eD47E56c8394114484063b4c) | [`0xfecD…D832`](https://sepolia-explorer.giwa.io/address/0xfecD57eb0C0f7723408f96C5B1fed80A2bBED832) | [`0x48DF…6844`](https://sepolia-explorer.giwa.io/address/0x48DF191a506563d0a37CC44d19F35cc474E56844) |
 | GIWA Sepolia (`91342`) | [`giwa-sepolia-rfq-v1-91342.json`](./deployments/public/giwa-sepolia-rfq-v1-91342.json) | [`0xF3d0…63C8`](https://sepolia-explorer.giwa.io/address/0xF3d0243724A3602519545fabe9b7Bc2D6d3463C8) | [`0x60Cf…99F4`](https://sepolia-explorer.giwa.io/address/0x60CfD21597dcc6b102c0919d526EEe8699ed99F4) | [`0x7542…D39e`](https://sepolia-explorer.giwa.io/address/0x7542d8ED543DEA93137bf367B91dF1d33a21D39e) | [`0x0696…03BB`](https://sepolia-explorer.giwa.io/address/0x06967B79032ef98675d334351729dEbEe89903BB) |
 
-The GIWA artifact records source commit `422aa04fa469fbdb1a24563df6bfce2626879acd`,
-all deployment transactions and the complete non-secret address index. The public
-judge URL remains pending under issue #177 until participant allowances, the
-server-only Maker signer and HTTPS hosting are ready.
+The current GIWA v2 artifact records source commit
+`f146ed27017339690917dd78d3528e6a0cc00d10`, all 118 deployment transactions and
+the complete non-secret address index. It uses newly controlled disposable demo
+actors; v1 remains append-only deployment evidence and is not the judge runtime.
+The public judge URL remains pending under issue #177 until participant allowances,
+the server-only Maker signer and HTTPS hosting are ready.
 
 From this repository:
 
