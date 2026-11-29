@@ -322,6 +322,17 @@ inventory against the mounted artifact before opening its listening socket.
 The local Anvil showcase remains unchanged and does not share its deterministic
 account facilitator with this public-network runtime.
 
+#### Public Testnet Deployments
+
+| Network | Artifact | RWA token | Router | Engine | RFQ adapter |
+| --- | --- | --- | --- | --- | --- |
+| GIWA Sepolia (`91342`) | [`giwa-sepolia-rfq-v1-91342.json`](./deployments/public/giwa-sepolia-rfq-v1-91342.json) | [`0xF3d0…63C8`](https://sepolia-explorer.giwa.io/address/0xF3d0243724A3602519545fabe9b7Bc2D6d3463C8) | [`0x60Cf…99F4`](https://sepolia-explorer.giwa.io/address/0x60CfD21597dcc6b102c0919d526EEe8699ed99F4) | [`0x7542…D39e`](https://sepolia-explorer.giwa.io/address/0x7542d8ED543DEA93137bf367B91dF1d33a21D39e) | [`0x0696…03BB`](https://sepolia-explorer.giwa.io/address/0x06967B79032ef98675d334351729dEbEe89903BB) |
+
+The GIWA artifact records source commit `422aa04fa469fbdb1a24563df6bfce2626879acd`,
+all deployment transactions and the complete non-secret address index. The public
+judge URL remains pending under issue #177 until participant allowances, the
+server-only Maker signer and HTTPS hosting are ready.
+
 From this repository:
 
 ```shell

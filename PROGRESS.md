@@ -21,6 +21,13 @@ explorer values. The loopback smoke covers both the existing Monad wrapper and t
 new GIWA wrapper. Live broadcast, participant approvals, HTTPS publication and the
 post-Upgrade-21 recheck remain credential-gated operator actions tracked by #177.
 
+The reviewed RFQ stack was subsequently broadcast to GIWA Sepolia from source
+commit `422aa04`. All 118 deployment transaction receipts succeeded, the wrapper's
+two independent on-chain verification passes completed, and the append-only public
+artifact was written as `deployments/public/giwa-sepolia-rfq-v1-91342.json`.
+Participant and Maker token allowances remain zero, so this deployment is not yet
+presented as trade-ready or as a public judge URL.
+
 ## 2026-11-27 Session: DEMO-017 Illustrative TSV-style AMM Scenario
 
 DEMO-017 is passing under issue #176. The implementation adds a separate illustrative
